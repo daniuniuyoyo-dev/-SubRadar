@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <meta
+      name="description"
+      content="订阅雷达：在一个白色计数页里实时查看 B站、抖音、快手的粉丝数变化。"
+    />
+    <title>订阅雷达 · 实时粉丝数</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/styles.css?v=260" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="page-head">
+        <div class="platform-mark" id="platformMark" aria-hidden="true"></div>
+
+        <nav class="platform-switch" id="platformSwitch" role="tablist" aria-label="选择平台">
+          <button type="button" data-platform="bilibili" role="tab">B站</button>
+          <button type="button" data-platform="douyin" role="tab">抖音</button>
+          <button type="button" data-platform="kuaishou" role="tab">快手</button>
+        </nav>
+
+        <div class="page-version">v2.6</div>
+      </header>
+
+      <main class="counter">
+        <div class="counter-number" id="counterNumber" aria-label="粉丝数"></div>
+        <div class="counter-sub" id="counterSub">正在读取…</div>
+        <div class="counter-status" id="counterStatus"><i></i><span id="counterStatusText">连接中…</span></div>
+      </main>
+
+      <footer class="page-foot">
+        <button type="button" class="foot-btn" id="settingsBtn">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" stroke="currentColor" stroke-width="1.7" />
+            <path d="M19.4 13.5a7.8 7.8 0 0 0 .1-3l1.7-1.3-2-3.4-2 .8a7.7 7.7 0 0 0-2.6-1.5L14.3 3h-4l-.3 2.1a7.7 7.7 0 0 0-2.6 1.5l-2-.8-2 3.4 1.7 1.3a7.8 7.8 0 0 0 0 3l-1.7 1.3 2 3.4 2-.8a7.7 7.7 0 0 0 2.6 1.5l.3 2.1h4l.3-2.1a7.7 7.7 0 0 0 2.6-1.5l2 .8 2-3.4-1.7-1.3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+          </svg>
+          <span>设置</span>
+        </button>
+
+        <div class="foot-hint" id="footHint">每 30 秒刷新</div>
+
+        <button type="button" class="foot-btn primary" id="bindBtn">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <span>绑定</span>
+        </button>
+      </footer>
+    </div>
+
+    <!-- 设置 -->
+    <div class="modal" id="settingsModal" aria-hidden="true">
+      <div class="modal-backdrop" data-close="settingsModal"></div>
+      <div class="sheet sheet-wide" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <header class="sheet-head">
+          <div>
+            <span class="sheet-eyebrow">SETTINGS</span>
+            <h2 id="settingsTitle">设置</h2>
+          </div>
+          <button type="button" class="icon-btn" data-close="settingsModal" aria-label="关闭设置">
+            <svg viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+          </button>
+        </header>
+
+        <section class="settings-section">
+          <div class="section-head">
+            <h3>刷新频率</h3>
+            <span class="section-note" id="settingsIntervalLabel">每 30 秒</span>
+          </div>
+          <div class="interval-pills" id="settingsIntervals">
+            <button type="button" data-interval="0.1">0.1 秒</button>
+            <button type="button" data-interval="1">1 秒</button>
+            <button type="button" data-interval="10">10 秒</button>
+            <button type="button" data-interval="15">15 秒</button>
+            <button type="button" data-interval="30">30 秒</button>
+            <button type="button" data-interval="60">1 分钟</button>
+            <button type="button" data-interval="300">5 分钟</button>
+          </div>
+          <p class="interval-warning" id="intervalWarning" hidden>0.1 秒 / 1 秒属于高频刷新，非常容易触发平台风控，建议只短时间观察，然后调回 10 秒以上。</p>
+        </section>
+
+        <section class="settings-section">
+          <div class="section-head">
+            <h3>已绑定账号</h3>
+            <button type="button" class="mini-btn" id="settingsAdd">+ 添加账号</button>
+          </div>
+          <div class="account-list" id="accountList"></div>
+        </section>
+
+        <section class="settings-section">
+          <div class="section-head">
+            <h3>数据</h3>
+          </div>
+          <div class="settings-links">
+            <a href="/api/export?format=csv">导出 CSV</a>
+            <a href="/api/export?format=json">导出 JSON</a>
+            <a href="/?v=260">强制刷新页面</a>
+          </div>
+        </section>
+
+        <footer class="sheet-foot">
+          <span>SubRadar v2.6 · 数据只保存在本机</span>
+        </footer>
+      </div>
+    </div>
+
+    <!-- 绑定账号 -->
+    <div class="modal" id="addModal" aria-hidden="true">
+      <div class="modal-backdrop" data-close="addModal"></div>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+        <header class="sheet-head">
+          <div>
+            <span class="sheet-eyebrow">BIND ACCOUNT</span>
+            <h2 id="addTitle">绑定账号</h2>
+            <p class="sheet-desc">B站、抖音粘贴主页即可自动同步；快手需要 Cookie。桌面应用和 Android 应用可以扫码登录后自动填入，网页版可手动粘贴。</p>
+          </div>
+          <button type="button" class="icon-btn" data-close="addModal" aria-label="关闭">
+            <svg viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+          </button>
+        </header>
+
+        <form id="addForm" novalidate>
+          <div class="field">
+            <span class="field-label">平台</span>
+            <div class="platform-tabs" id="platformTabs" role="tablist">
+              <button type="button" data-platform="bilibili" class="active"><span class="tab-dot" style="--dot:#fb7299"></span>B站</button>
+              <button type="button" data-platform="douyin"><span class="tab-dot" style="--dot:#25f4ee"></span>抖音</button>
+              <button type="button" data-platform="kuaishou"><span class="tab-dot" style="--dot:#ff7a1a"></span>快手</button>
+            </div>
+          </div>
+
+          <label class="field">
+            <span class="field-label">主页链接 / 账号 ID</span>
+            <input id="accountInput" name="input" type="text" autocomplete="off" spellcheck="false" placeholder="粘贴主页链接，自动识别平台" />
+            <span class="field-hint" id="inputHint">支持空间链接、UID，例如 space.bilibili.com/2</span>
+          </label>
+
+          <label class="field">
+            <span class="field-label">备注名 <em>可选</em></span>
+            <input id="aliasInput" name="alias" type="text" maxlength="40" autocomplete="off" placeholder="例如：主号 / 小号" />
+          </label>
+
+          <details class="advanced" id="cookieDetails">
+            <summary>
+              <span id="cookieSummary">高级：登录 Cookie（可选）</span>
+              <svg viewBox="0 0 24 24" fill="none"><path d="m8 10 4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </summary>
+            <div class="advanced-body">
+              <button type="button" class="btn btn-primary auto-cookie-btn" id="autoCookieBtn">
+                <span class="btn-label">扫码登录快手，自动填入 Cookie</span>
+                <span class="btn-spinner" aria-hidden="true"></span>
+              </button>
+              <p class="auto-cookie-status" id="autoCookieStatus"></p>
+              <p id="cookieHelp">B站、抖音一般不需要。快手自动同步需要登录 Cookie；Cookie 只保存在本机。</p>
+              <textarea id="cookieInput" name="cookie" rows="4" spellcheck="false" placeholder="Cookie: did=...; kuaishou.server.web_st=..."></textarea>
+              <div class="cookie-guide" id="cookieGuide" hidden>
+                <p><strong>手动获取快手 Cookie（备用）：</strong></p>
+                <ol>
+                  <li>用 Chrome / Edge 打开 <a href="https://www.kuaishou.com" target="_blank" rel="noreferrer">kuaishou.com</a> 并登录。</li>
+                  <li>按 <code>F12</code> → <strong>Network（网络）</strong> → 刷新。</li>
+                  <li>点任意 <code>kuaishou.com</code> 请求，在 <strong>Request Headers</strong> 里找到 <code>Cookie</code>。</li>
+                  <li>复制 <code>Cookie:</code> 后面的整段，粘贴到上面的输入框。</li>
+                </ol>
+                <p>不要只复制 <code>document.cookie</code>；HttpOnly 登录 Cookie 只在请求头里。</p>
+              </div>
+            </div>
+          </details>
+
+          <p class="form-error" id="addError" role="alert"></p>
+
+          <footer class="modal-actions">
+            <button class="btn btn-ghost" type="button" data-close="addModal">取消</button>
+            <button class="btn btn-primary" type="submit" id="addSubmit">
+              <span class="btn-label">绑定并开始追踪</span>
+              <span class="btn-spinner" aria-hidden="true"></span>
+            </button>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+    <!-- 编辑账号 -->
+    <div class="modal" id="editModal" aria-hidden="true">
+      <div class="modal-backdrop" data-close="editModal"></div>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+        <header class="sheet-head">
+          <div>
+            <span class="sheet-eyebrow">EDIT ACCOUNT</span>
+            <h2 id="editTitle">编辑账号</h2>
+          </div>
+          <button type="button" class="icon-btn" data-close="editModal" aria-label="关闭">
+            <svg viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+          </button>
+        </header>
+        <form id="editForm" novalidate>
+          <div class="edit-account-line" id="editAccountLine"></div>
+          <label class="field">
+            <span class="field-label">备注名 <em>可选</em></span>
+            <input id="editAlias" type="text" maxlength="40" autocomplete="off" placeholder="例如：主号 / 小号" />
+          </label>
+          <details class="advanced" id="editCookieDetails">
+            <summary>
+              <span>登录 Cookie</span>
+              <svg viewBox="0 0 24 24" fill="none"><path d="m8 10 4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </summary>
+            <div class="advanced-body">
+              <button type="button" class="btn btn-primary auto-cookie-btn" id="editAutoCookieBtn">
+                <span class="btn-label">扫码登录快手，自动填入 Cookie</span>
+                <span class="btn-spinner" aria-hidden="true"></span>
+              </button>
+              <p class="auto-cookie-status" id="editAutoCookieStatus"></p>
+              <p id="editCookieHelp">快手自动同步需要登录 Cookie；B站、抖音一般留空即可。</p>
+              <textarea id="editCookie" rows="4" spellcheck="false" placeholder="Cookie: did=...; kuaishou.server.web_st=..."></textarea>
+              <div class="cookie-guide" id="editCookieGuide" hidden>
+                <p><strong>手动获取：</strong>浏览器打开 kuaishou.com 并登录 → F12 → Network → 刷新 → 点任意请求 → 复制 Request Headers 里 <code>Cookie</code> 冒号后的整段。</p>
+              </div>
+              <label class="checkbox-row" id="clearCookieRow" hidden>
+                <input type="checkbox" id="clearCookie" />
+                <span>清除已保存的 Cookie</span>
+              </label>
+            </div>
+          </details>
+          <p class="form-error" id="editError" role="alert"></p>
+          <footer class="modal-actions">
+            <button class="btn btn-ghost" type="button" data-close="editModal">取消</button>
+            <button class="btn btn-primary" type="submit" id="editSubmit">
+              <span class="btn-label">保存</span>
+              <span class="btn-spinner" aria-hidden="true"></span>
+            </button>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+    <!-- 账号历史 -->
+    <div class="modal" id="detailModal" aria-hidden="true">
+      <div class="modal-backdrop" data-close="detailModal"></div>
+      <div class="sheet sheet-wide" role="dialog" aria-modal="true" aria-labelledby="detailName">
+        <header class="sheet-head detail-head">
+          <div class="detail-identity" id="detailIdentity"></div>
+          <button type="button" class="icon-btn" data-close="detailModal" aria-label="关闭">
+            <svg viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+          </button>
+        </header>
+
+        <div class="detail-stats" id="detailStats"></div>
+
+        <div class="chart-toolbar">
+          <div class="range-tabs" id="rangeTabs">
+            <button type="button" data-range="24h">24 小时</button>
+            <button type="button" data-range="7d" class="active">7 天</button>
+            <button type="button" data-range="30d">30 天</button>
+            <button type="button" data-range="all">全部</button>
+          </div>
+          <span class="chart-note" id="chartNote"></span>
+        </div>
+
+        <div class="big-chart" id="detailChart"></div>
+        <div class="detail-metrics" id="detailMetrics"></div>
+
+        <footer class="modal-actions detail-actions">
+          <button class="btn btn-danger-ghost" type="button" id="detailDelete">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            解除绑定
+          </button>
+          <div class="spacer"></div>
+          <a class="btn btn-ghost" id="detailProfile" href="#" target="_blank" rel="noreferrer">
+            打开主页
+            <svg viewBox="0 0 24 24" fill="none"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </a>
+          <button class="btn btn-ghost" type="button" id="detailRefresh">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M20 11a8 8 0 1 0-2.3 6.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /><path d="M20 4v7h-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            刷新
+          </button>
+          <button class="btn btn-primary" type="button" id="detailEdit">编辑账号</button>
+        </footer>
+      </div>
+    </div>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <noscript>
+      <div class="noscript">订阅雷达需要启用 JavaScript 才能实时刷新数据。</div>
+    </noscript>
+
+    <script type="module" src="/app.js?v=260"></script>
+  </body>
+</html>

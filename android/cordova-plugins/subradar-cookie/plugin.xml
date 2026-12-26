@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
+        id="subradar-cookie"
+        version="1.0.0">
+  <name>SubRadarCookie</name>
+  <description>Read the app WebView cookie jar for a URL.</description>
+  <js-module src="www/subradar-cookie.js" name="SubRadarCookie">
+    <clobbers target="SubRadarCookie" />
+  </js-module>
+  <platform name="android">
+    <config-file target="res/xml/config.xml" parent="/*">
+      <feature name="SubRadarCookie">
+        <param name="android-package" value="com.subradar.cookie.SubRadarCookie" />
+      </feature>
+    </config-file>
+    <source-file src="src/android/SubRadarCookie.java" target-dir="src/com/subradar/cookie" />
+  </platform>
+</plugin>

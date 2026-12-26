@@ -1,0 +1,53 @@
+{
+  "name": "subradar-desktop",
+  "version": "2.6.0",
+  "private": true,
+  "description": "SubRadar cross-platform desktop app",
+  "author": "SubRadar",
+  "license": "MIT",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.subradar.desktop",
+    "productName": "SubRadar",
+    "asar": true,
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "kuaishou-preload.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      { "from": "server-bundle/server.mjs", "to": "server.mjs" },
+      { "from": "server-bundle/lib", "to": "lib" },
+      { "from": "server-bundle/public", "to": "public" },
+      { "from": "server-bundle/app.ico", "to": "app.ico" },
+      { "from": "server-bundle/icon.png", "to": "icon.png" }
+    ],
+    "directories": {
+      "output": "../electron-dist"
+    },
+    "win": {
+      "target": "portable",
+      "icon": "../desktop-src/app.ico"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.utilities",
+      "identity": null
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Utility",
+      "icon": "../docs/icon.png"
+    },
+    "artifactName": "SubRadar-${version}-${os}-${arch}.${ext}"
+  }
+}

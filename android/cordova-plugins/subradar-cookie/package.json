@@ -1,0 +1,17 @@
+{
+  "name": "subradar-cookie",
+  "version": "1.0.0",
+  "description": "SubRadar Android cookie bridge",
+  "cordova": {
+    "id": "subradar-cookie",
+    "platforms": [
+      "android"
+    ]
+  },
+  "keywords": [
+    "cordova",
+    "subradar",
+    "cookie"
+  ],
+  "license": "MIT"
+}

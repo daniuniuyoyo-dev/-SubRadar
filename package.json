@@ -1,0 +1,14 @@
+{
+  "name": "subradar",
+  "version": "2.6.0",
+  "private": true,
+  "description": "订阅雷达 · B站 / 抖音 / 快手 实时粉丝数看板",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "build:desktop": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/build-desktop.ps1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
