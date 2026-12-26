@@ -1,0 +1,36 @@
+# runtime data (contains account ids and history)
+data/
+dist/
+
+# desktop build intermediates
+desktop-src/build/
+desktop-src/.webview2-sdk/
+desktop-src/.webview2.nupkg
+
+# logs and temp files
+*.log
+*.tmp
+*.corrupt-*
+
+# test/browser profiles
+.edge-*/
+.edge-profile*/
+
+# dependencies
+node_modules/
+
+# electron build artifacts
+electron/server-bundle/
+electron-dist/
+
+# android generated files
+android/platforms/
+android/plugins/
+android/.gradle/
+android/www/nodejs-project/server.mjs
+android/www/nodejs-project/lib/
+android/www/nodejs-project/public/
+
+# OS
+.DS_Store
+Thumbs.db
