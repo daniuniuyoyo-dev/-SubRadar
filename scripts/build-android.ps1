@@ -7,9 +7,9 @@ $root = Split-Path -Parent $PSScriptRoot
 $android = Join-Path $root 'android'
 $project = Join-Path $android 'www\nodejs-project'
 $dist = Join-Path $root 'dist'
-$isWindows = $env:OS -eq 'Windows_NT'
-$npm = if ($isWindows) { 'npm.cmd' } else { 'npm' }
-$npx = if ($isWindows) { 'npx.cmd' } else { 'npx' }
+$winHost = $env:OS -eq 'Windows_NT'
+$npm = if ($winHost) { 'npm.cmd' } else { 'npm' }
+$npx = if ($winHost) { 'npx.cmd' } else { 'npx' }
 
 if (-not $env:ANDROID_HOME -and -not $env:ANDROID_SDK_ROOT) {
     throw 'Android SDK not found. Set ANDROID_HOME or ANDROID_SDK_ROOT first.'
