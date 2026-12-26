@@ -24,7 +24,7 @@ jobs:
 
       - name: Build standalone desktop app
         shell: pwsh
-        run: ./scripts/build-desktop.ps1
+        run: ./scripts/build-desktop.ps1 -Version 2.6
 
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
